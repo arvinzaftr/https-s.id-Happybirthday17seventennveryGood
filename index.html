@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="id" class="dark">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Seventeen Sky — Single‑File HTML Animation</title>
+<style>
+  :root{--bg1:#0b1020;--bg2:#0a0f1a;--ink:#ffffff;--muted:rgba(255,255,255,.75);--glass:rgba(255,255,255,.06);--accent1:#a78bfa;--accent2:#22d3ee;--accent3:#10b981}
+  *{box-sizing:border-box} html,body{height:100%} body{margin:0;font-family:ui-sans-serif,system-ui,Segoe UI,Roboto,Helvetica,Arial;letter-spacing:.2px;background:linear-gradient(180deg,#141a33,#090d18 60%,#000);color:var(--ink)}
+  .container{position:relative;min-height:100vh;overflow-x:hidden}
+  header{max-width:1100px;margin:0 auto;padding:18px 16px;display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;gap:10px;align-items:center}
+  .badge{background:rgba(255,255,255,.12);padding:8px;border-radius:12px}
+  .btn{appearance:none;border:0;border-radius:16px;padding:10px 14px;background:var(--glass);color:var(--ink);backdrop-filter:blur(8px);cursor:pointer;display:inline-flex;gap:8px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .15s ease,background .2s}
+  .btn:hover{transform:translateY(-1px);background:rgba(255,255,255,.12)}
+  .controls{display:flex;gap:8px;align-items:center}
+  .hero{max-width:1100px;margin:0 auto;padding:10px 16px 0;text-align:center;position:relative}
+  h1{font-size:44px;line-height:1.1;margin:16px 0;background:linear-gradient(135deg,#d1fae5,#bfdbfe,#f5d0fe);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{max-width:720px;margin:0 auto;color:var(--muted)}
+  .panel{max-width:1100px;margin:40px auto 0;padding:0 16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:26px}
+  .card{position:relative;overflow:hidden;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:20px;backdrop-filter:blur(10px);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+  .card:before{content:"";position:absolute;inset:-40% -40% auto auto;width:200px;height:200px;border-radius:999px;background:rgba(255,255,255,.08);filter:blur(28px);transform:translate3d(0,0,0)}
+  .card h3{margin:0 0 8px;font-size:18px}
+  .card p{margin:0;color:var(--muted)}
+  footer{max-width:1100px;margin:60px auto 24px;padding:0 16px;text-align:center;color:rgba(255,255,255,.7)}
+
+  /* Particles */
+  #particles{position:absolute;inset:0;pointer-events:none}
+
+  /* Morphing Blob */
+  #blob{position:absolute;right:-100px;top:120px;width:560px;opacity:.45;filter:drop-shadow(0 20px 40px rgba(34,211,238,.25))}
+
+  /* Animated Gradient Halo */
+  .halo{position:absolute;inset:-20%;border-radius:9999px;background:radial-gradient(circle at 30% 30%, rgba(255,138,76,.24), transparent 55%),radial-gradient(circle at 70% 40%, rgba(99,102,241,.28), transparent 55%),radial-gradient(circle at 50% 70%, rgba(16,185,129,.22), transparent 60%);animation:spin 30s linear infinite;filter:blur(24px);z-index:-1}
+  .vignette{position:absolute;inset:0;background:radial-gradient(70% 40% at 50% 0%, rgba(255,255,255,.12), transparent 70%);pointer-events:none}
+
+  /* Marquee */
+  .marquee{position:relative;width:100%;overflow:hidden;margin:20px 0}
+  .marquee .row{display:flex;gap:48px;white-space:nowrap;will-change:transform;animation:mar 22s linear infinite;color:rgba(255,255,255,.6);font-weight:900;letter-spacing:.35em}
+
+  /* Visualizer */
+  .viz{display:flex;gap:4px;align-items:flex-end;height:30px;margin:22px auto;max-width:480px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+  .viz span{width:6px;background:rgba(255,255,255,.9);border-radius:4px 4px 0 0;transform-origin:bottom;animation:vPulse .9s ease-in-out infinite}
+  .viz span:nth-child(odd){animation-duration:1.05s}
+  .viz span:nth-child(3n){animation-duration:.78s}
+
+  /* Mountain */
+  .mountain{color:#aab4cf;opacity:.85}
+
+  /* Keyframes */
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes mar{to{transform:translateX(-50%)}}
+  @keyframes vPulse{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+
+  /* Responsive */
+  @media (max-width:720px){h1{font-size:34px} #blob{width:420px;top:160px;right:-140px}}
+</style>
+</head>
+<body>
+<div class="container" id="container">
+  <div class="halo"></div>
+  <div class="vignette"></div>
+  <canvas id="particles"></canvas>
+
+  <!-- Morphing Blob -->
+  <svg id="blob" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="g" cx="50%" cy="50%" r="60%">
+        <stop offset="0%" stop-color="#a78bfa"/>
+        <stop offset="60%" stop-color="#22d3ee"/>
+        <stop offset="100%" stop-color="transparent"/>
+      </radialGradient>
+    </defs>
+    <path id="blobPath" fill="url(#g)" d="M438.5,345.5Q396,451,280,468.5Q164,486,120,388Q76,290,127.5,190Q179,90,286.5,103.5Q394,117,439.5,208.5Q485,300,438.5,345.5Z"/>
+  </svg>
+
+  <header>
+    <div class="brand">
+      <div class="badge">✨</div>
+      <div style="opacity:.9">Seventeen Sky</div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="themeBtn">☀️/🌙 Mode</button>
+      <button class="btn" id="musicBtn">▶️ Vibe</button>
+      <button class="btn" id="partyBtn">🎉 Rayakan</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div style="position:absolute;right:16px;top:8px;background:rgba(255,255,255,.16);backdrop-filter:blur(6px);padding:6px 10px;border-radius:12px;font-size:12px">★ 17 — Momen Terindah</div>
+    <h1>Animasi yang Bikin Hati Puas 💖</h1>
+    <p class="lead">Dari langit berbintang sampai siluet pegunungan — semua ada dalam satu file. Klik <b>Rayakan</b> untuk konfeti, dan hidupkan <b>Vibe</b> untuk nuansa lembut.</p>
+    <div class="viz" id="viz"></div>
+    <div class="marquee"><div class="row" id="marqueeRow">FOLLOW YOUR SKY ✦ HAPPY 17 ✦ MERBABU MOMENTS ✦ FOLLOW YOUR SKY ✦ HAPPY 17 ✦ MERBABU MOMENTS ✦ </div></div>
+
+    <div class="panel">
+      <div class="grid">
+        <div class="card"><h3>Halus & Interaktif</h3><p>Transisi lembut, partikel berkilau, dan blob yang berubah bentuk. Cocok untuk ucapan spesial atau opening video.</p></div>
+        <div class="card"><h3>Bersinar di Gelap</h3><p>Mode gelap terang, efek glow tipis, serba tanpa gambar eksternal — ringan dan siap dipakai.</p></div>
+        <div class="card"><h3>Nuansa Merbabu</h3><p>Siluet pegunungan untuk mengabadikan perjalananmu. Ganti teks/warna sesuai selera.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" style="margin-top:56px">
+    <div class="card">
+      <h3 style="margin-bottom:8px">Siluet Pegunungan</h3>
+      <p>Tarik ke atas, rasakan suasana malam dan pegunungan yang tenang.</p>
+      <div style="margin-top:18px" class="mountain">
+        <svg viewBox="0 0 1440 320" style="width:100%">
+          <path fill="currentColor" opacity=".2" d="M0,224L60,197.3C120,171,240,117,360,96C480,75,600,85,720,117.3C840,149,960,203,1080,213.3C1200,224,1320,192,1380,176L1440,160L1440,320L1380,320C1320,320,1200,320,1080,320C960,320,840,320,720,320C600,320,480,320,360,320C240,320,120,320,60,320L0,320Z"/>
+          <path fill="currentColor" opacity=".3" d="M0,256L80,245.3C160,235,320,213,480,208C640,203,800,213,960,229.3C1120,245,1280,267,1360,277.3L1440,288L1440,320L1360,320C1280,320,1120,320,960,320C800,320,640,320,480,320C320,320,160,320,80,320L0,320Z"/>
+          <path fill="currentColor" opacity=".45" d="M0,288L48,272C96,256,192,224,288,213.3C384,203,480,213,576,197.3C672,181,768,139,864,149.3C960,160,1056,224,1152,250.7C1248,277,1344,267,1392,261.3L1440,256L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <footer> Dibuat dengan ❤️ — Ganti teks/warna sesukamu. </footer>
+</div>
+
+<script>
+  // ===== THEME TOGGLE =====
+  const themeBtn = document.getElementById('themeBtn');
+  themeBtn.addEventListener('click',()=>{
+    document.documentElement.classList.toggle('dark');
+  });
+
+  // ===== SIMPLE VIZ BARS =====
+  const viz = document.getElementById('viz');
+  for(let i=0;i<28;i++){const s=document.createElement('span');viz.appendChild(s)}
+
+  // ===== PARTICLES =====
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let DPR = window.devicePixelRatio || 1;
+  let W,H,parts=[];
+  function resize(){W=canvas.clientWidth=window.innerWidth;H=canvas.clientHeight=Math.max(window.innerHeight, document.body.scrollHeight);canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+  function spawn(n=110){parts=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2,vx:-.3+Math.random()*.6,vy:-.3+Math.random()*.6,op:.5+Math.random()*.5}))}
+  function loop(){ctx.clearRect(0,0,W,H);for(const p of parts){p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;ctx.globalAlpha=p.op;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()} requestAnimationFrame(loop)}
+  resize(); spawn(); loop(); window.addEventListener('resize',()=>{resize(); spawn(parts.length)})
+
+  // ===== CONFETTI (LIGHT) =====
+  const partyBtn = document.getElementById('partyBtn');
+  let cofetti=[]; let confActive=false; let confStart=0;
+  function launchConfetti(){
+    confActive=true; confStart=performance.now();
+    const n=200; cofetti=Array.from({length:n},()=>({x:Math.random()*W,y:-20-Math.random()*H,r:4+Math.random()*6,vx:-2+Math.random()*4,vy:2+Math.random()*3,rot:Math.random()*Math.PI,vr:-.1+Math.random()*.2,h:Math.random()*360}))
+    drawConf(); setTimeout(()=>confActive=false, 3800)
+  }
+  function drawConf(){ if(!confActive) return; ctx.save(); ctx.clearRect(0,0,W,H); for(const p of cofetti){p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr; if(p.y>H+30) p.y=-10; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle=`hsl(${(p.h+=2)%360},90%,60%)`; ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r); ctx.restore()} ctx.restore(); requestAnimationFrame(drawConf) }
+  partyBtn.addEventListener('click',launchConfetti)
+
+  // ===== MORPHING BLOB =====
+  const blob = document.getElementById('blobPath');
+  const d1="M438.5,345.5Q396,451,280,468.5Q164,486,120,388Q76,290,127.5,190Q179,90,286.5,103.5Q394,117,439.5,208.5Q485,300,438.5,345.5Z";
+  const d2="M466,330Q404,460,274,469Q144,478,109,361.5Q74,245,139,165.5Q204,86,309.5,94.5Q415,103,470,201.5Q525,300,466,330Z";
+  const d3="M460,340Q420,455,300,460Q180,465,130,372.5Q80,280,131.5,183.5Q183,87,298,90.5Q413,94,459,197Q505,300,460,340Z";
+  const paths=[d1,d2,d3,d2]; let idx=0;
+  function morph(){idx=(idx+1)%paths.length; blob.animate([{d:blob.getAttribute('d')},{d:paths[idx]}],{duration:1600,fill:'forwards',easing:'ease-in-out'}); setTimeout(morph,1600)} morph();
+
+  // ===== AMBIENT AUDIO (OSCILLATOR) =====
+  const musicBtn = document.getElementById('musicBtn');
+  let audioCtx=null, osc=null, gain=null, vibe=false, freq=440, vibId=0;
+  function startTone(){
+    audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    osc = audioCtx.createOscillator();
+    gain = audioCtx.createGain();
+    osc.type='sine'; osc.frequency.value=440; gain.gain.value=0.0009; osc.connect(gain); gain.connect(audioCtx.destination); osc.start();
+    const tStart=performance.now();
+    vibId = requestAnimationFrame(function tick(t){ if(!vibe) return; const dt=(t-tStart)/1000; osc.frequency.value = 420 + Math.sin(dt*1.4)*40; requestAnimationFrame(tick) })
+  }
+  function stopTone(){ if(!osc) return; osc.stop(); audioCtx.close(); cancelAnimationFrame(vibId); osc=null; audioCtx=null; }
+  musicBtn.addEventListener('click',()=>{ vibe=!vibe; if(vibe){ startTone(); musicBtn.textContent='⏸️ Vibe'; } else { stopTone(); musicBtn.textContent='▶️ Vibe'; } });
+
+  // ===== DUPLEX MARQUEE (seamless) =====
+  const row = document.getElementById('marqueeRow'); row.innerHTML = (row.textContent + ' ').repeat(6);
+</script>
+</body>
+</html>
